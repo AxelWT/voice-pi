@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# 中文语音播报：speak "要播报的文字"  或  echo "文字" | speak
+# 依赖: ~/piper-venv 的 piper，模型在 ~/piper-voices
+set -euo pipefail
+
+PIPER="${PIPER:-$HOME/piper-venv/bin/piper}"
+MODEL="${PIPER_MODEL:-$HOME/piper-voices/zh_CN-huayan-medium.onnx}"
+DEVICE="${AUDIO_DEVICE:-}"   # 留空=默认声卡；如 HDMI 可设为 "hw:1,0"
+
+if [ $# -gt 0 ]; then
+  TEXT="$*"
+else
+  TEXT="$(cat)"
+fi
+
+TMP="$(mktemp --suffix=.wav)"
+trap 'rm -f "$TMP"' EXIT
+
+printf '%s\n' "$TEXT" | "$PIPER" --model "$MODEL" --output_file "$TMP"
+
+if [ -n "$DEVICE" ]; then
+  aplay -q -D "$DEVICE" "$TMP"
+else
+  aplay -q "$TMP"
+fi

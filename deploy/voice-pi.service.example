@@ -1,0 +1,16 @@
+[Unit]
+Description=voice-pi 语音助手（唤醒词 → ASR → pi agent → TTS）
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 注意：实际安装时由 scripts/install-service.sh 用 $HOME 生成，
+# 这里 %h 为占位说明，ExecStart 由安装脚本替换为实际路径
+ExecStart=%h/.local/bin/voice
+Environment=PATH=%h/.local/bin:%h/.pi/agent/bin:/usr/local/bin:/usr/bin:/bin
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

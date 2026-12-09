@@ -1,0 +1,13 @@
+# 树莓派音频路由：默认播放→耳机孔(card0)，默认录音→USB麦克风(card3)
+# 解决：系统默认设备只有输出、无录音，导致 arecord 不带 -D 时报
+#       "audio open error: No such file or directory"
+pcm.!default {
+    type asym
+    playback.pcm "plughw:0,0"
+    capture.pcm  "plughw:3,0"
+}
+
+ctl.!default {
+    type hw
+    card 0
+}

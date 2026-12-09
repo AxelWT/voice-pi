@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 中文语音识别便捷命令
+# 用法:
+#   asr 文件.wav          # 识别 WAV 文件
+#   asr mic [设备]        # 麦克风实时识别(需已插入麦克风), 如 asr mic hw:1,0
+set -euo pipefail
+
+PY=~/asr/sherpa-venv/bin/python
+FILE_SCRIPT=~/asr/asr_file.py
+MIC_SCRIPT=~/asr/asr_mic.py
+
+if [ $# -eq 0 ]; then
+  echo "用法: asr <wav文件>  |  asr mic [录音设备]" >&2
+  exit 1
+fi
+
+if [ "$1" = "mic" ]; then
+  shift
+  exec "$PY" "$MIC_SCRIPT" "$@"
+else
+  exec "$PY" "$FILE_SCRIPT" "$@"
+fi
