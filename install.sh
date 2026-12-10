@@ -60,6 +60,8 @@ mkdir -p "$VOICE_DIR" "$ASR_DIR" "$ASR_KWS"
 cp -f "$SRC_DIR/voice_assistant.py" "$VOICE_DIR/"
 cp -f "$SRC_DIR/pi_rpc.py"          "$VOICE_DIR/"
 cp -f "$SRC_DIR/text_clean.py"      "$VOICE_DIR/"
+cp -f "$SRC_DIR/tts_worker.py"      "$VOICE_DIR/"
+cp -f "$SRC_DIR/voice_instructions.md" "$VOICE_DIR/"
 cp -f "$SRC_DIR/asr_once.py"        "$VOICE_DIR/"
 cp -f "$SRC_DIR/kws_wake.py"        "$VOICE_DIR/"
 # ASR 脚本 → ~/asr

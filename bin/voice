@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 # 启动语音助手（听 → pi agent → 说）
-# 用法: voice [录音设备] [--no-ack] [--model 模型] [--cmd-timeout 秒]
+# 用法: voice [录音设备] [--no-ack] [--model 模型] [--voice 音色] [--cmd-timeout 秒]
 # 注意: 用 sherpa-venv 的 python（内含 numpy + sherpa_onnx），模型常驻内存
 exec ~/asr/sherpa-venv/bin/python ~/voice/voice_assistant.py "$@"

@@ -6,6 +6,10 @@ import re
 def clean_markdown(text, max_len=400):
     if not text:
         return ""
+    # 有些模型（如 deepseek-flash）偶尔把原生工具调用标记漏进正文，形如：
+    #   <｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="bash">…
+    # 这是解析失败的残留，必须从首个标记处整段截掉，否则会被 TTS 原样念出来。
+    text = re.split(r"<[｜|]{1,2}|[｜|]{2}DSML|DSML[｜|]{2}", text)[0]
     # 代码块整体略过
     text = re.sub(r"```.*?```", "（代码略）", text, flags=re.S)
     # 行内代码去掉反引号

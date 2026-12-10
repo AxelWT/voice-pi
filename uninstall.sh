@@ -43,6 +43,7 @@ rm -f "$HOME/.local/bin/voice" "$HOME/.local/bin/speak" "$HOME/.local/bin/asr"
 # ---------- 3. 移除部署的源码 ----------
 log "移除部署的源码..."
 rm -rf "$HOME/voice"
+rm -rf "$HOME/.cache/voice-tts"      # 常驻 TTS 的短语 WAV 缓存
 rm -f "$HOME/asr/asr_mic.py" "$HOME/asr/asr_file.py"
 
 # ---------- 4. 大文件（模型/venv）需确认 ----------

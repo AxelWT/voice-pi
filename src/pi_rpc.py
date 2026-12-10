@@ -27,6 +27,11 @@ class PiRpcClient:
         cwd:        agent 的工作目录（默认 $HOME）
         model:      可选，如 "deepseek-v4-pro"
         timeout:    单次 prompt 的超时秒数
+
+        反面教材（勿加 `append_system_prompt` 参数）：`--append-system-prompt`
+        会给会话追加一条 system 消息；对有历史的长会话，它落在对话中间，
+        使 deepseek 的 chat template 失效、工具调用被当成正文吐出原始 DSML。
+        语音助手因此改走 prompt 附注（见 voice_assistant.VOICE_PROMPT_RULES）。
         """
         cwd = cwd or os.path.expanduser("~")
         cmd = [PI_BIN, "--mode", "rpc"]

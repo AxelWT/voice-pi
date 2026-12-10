@@ -7,6 +7,17 @@ PIPER="${PIPER:-$HOME/piper-venv/bin/piper}"
 MODEL="${PIPER_MODEL:-$HOME/piper-voices/zh_CN-huayan-medium.onnx}"
 DEVICE="${AUDIO_DEVICE:-}"   # 留空=默认声卡；如 HDMI 可设为 "hw:1,0"
 
+# 中文拼音音素（chaowen/xiao_ya）需要 g2pW 模型和 bert-base-chinese 分词器
+# 走 hf-mirror 镜像（huggingface.co 在国内不通），g2pW 模型放 ~/piper-voices/g2pW
+export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+EXTRA_MODELS_DIR="${EXTRA_MODELS_DIR:-$HOME/piper-voices}"
+
+# 静音 transformers/httpx2 日志：分词器已缓存，离线模式即可（不再联网查）
+#   - TRANSFORMERS_NO_ADVISORY_WARNINGS=1 关掉 "[transformers] PyTorch was not found..."
+#   - HF_HUB_OFFLINE=1 让 BertTokenizer 只走本地缓存，httpx2 的 INFO 请求日志不再打印
+export TRANSFORMERS_NO_ADVISORY_WARNINGS="${TRANSFORMERS_NO_ADVISORY_WARNINGS:-1}"
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+
 if [ $# -gt 0 ]; then
   TEXT="$*"
 else
@@ -16,7 +27,14 @@ fi
 TMP="$(mktemp --suffix=.wav)"
 trap 'rm -f "$TMP"' EXIT
 
-printf '%s\n' "$TEXT" | "$PIPER" --model "$MODEL" --output_file "$TMP"
+# --extra-models-dir 只有较新的 piper 才支持；老版本带上会直接报错退出。
+# 这个脚本是常驻 TTS 失败后的唯一退路，必须自己探测，不能假定 flag 存在。
+EXTRA_ARGS=()
+if "$PIPER" --help 2>&1 | grep -q -- '--extra-models-dir'; then
+  EXTRA_ARGS=(--extra-models-dir "$EXTRA_MODELS_DIR")
+fi
+
+printf '%s\n' "$TEXT" | "$PIPER" --model "$MODEL" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} --output_file "$TMP"
 
 if [ -n "$DEVICE" ]; then
   aplay -q -D "$DEVICE" "$TMP"
