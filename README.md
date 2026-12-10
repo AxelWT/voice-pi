@@ -126,11 +126,12 @@ bash uninstall.sh --purge   # 完全卸载（不询问，连同模型/venv 一�
 
 ```bash
 voice --help        # 查看帮助
-voice               # 默认启动（60 秒连续对话超时，默认音色华颜）
+voice               # 默认启动（60 秒连续对话超时，默认音色华颜，默认模型 deepseek-flash）
 voice --no-good     # 跳过"好的"提示音（保留"在的"）
 voice --no-ack      # 完全静默，无任何提示音
 voice --cmd-timeout 900   # 900 秒无指令才睡眠
 voice --voice chaowen      # 切换音色（男声超文）
+voice --model deepseek-v4-pro   # 换模型（默认 deepseek-flash）
 voice plughw:Device,0      # 指定麦克风设备（用卡名，枚举序号变化也不怕）
 ```
 
@@ -194,7 +195,22 @@ n ǐ h ǎo x iǎo p ài @你好小派
 | 唤醒词 | sherpa-onnx KeywordSpotter | zipformer 3.3M（~13MB） |
 | ASR | sherpa-onnx 流式 Zipformer | 中文 int8 流式（~70MB） |
 | TTS | Piper | zh_CN-huayan-medium（63MB） |
-| 大脑 | pi agent（RPC） | 可配置模型 |
+| 大脑 | pi agent（RPC） | `deepseek-flash`（默认，`--model` 可换） |
+
+### 模型配置
+
+语音助手默认使用 **`deepseek-flash`**（快、够用、回复简短）。
+启动时可用 `--model` 显式指定，其它选项见 `voice --help`：
+
+```bash
+voice                          # 默认：deepseek-flash
+voice --model deepseek-v4-pro  # 换回更强的模型（更慢、话更多）
+```
+
+> ⚠️ `voice_assistant.py` 里 `DEFAULT_MODEL` 只决定**默认值**。Pi 载入会话时会
+> 重放会话文件里记录的 `model_change`，所以启动时必须每次都显式传 `--model`
+> （代码已经这么做了）——否则会静默退回会话历史里的旧模型。
+> 换机器/换模型时改 `DEFAULT_MODEL` 或启动时传 `--model` 均可。
 
 ## 时延优化要点
 
